@@ -3,13 +3,30 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: API specification for AI School Management Dashboard
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: staff
+    description: Staff management
+  - name: schedule
+    description: Schedule management
+  - name: attendance
+    description: Attendance tracking
+  - name: tasks
+    description: Task management
+  - name: incidents
+    description: Incident management
+  - name: messages
+    description: Simulated Telegram chat messages
+  - name: ai
+    description: AI processing endpoints
+  - name: dashboard
+    description: Dashboard summary endpoints
+
 paths:
   /healthz:
     get:
@@ -24,6 +41,501 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /staff:
+    get:
+      operationId: listStaff
+      tags: [staff]
+      summary: List all staff
+      responses:
+        "200":
+          description: List of staff members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StaffMember"
+    post:
+      operationId: createStaff
+      tags: [staff]
+      summary: Create a staff member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStaffBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffMember"
+
+  /staff/{id}:
+    get:
+      operationId: getStaff
+      tags: [staff]
+      summary: Get a staff member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Staff member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffMember"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateStaff
+      tags: [staff]
+      summary: Update a staff member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStaffBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffMember"
+
+  /schedule:
+    get:
+      operationId: listSchedule
+      tags: [schedule]
+      summary: List schedule slots
+      parameters:
+        - name: dayOfWeek
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: teacherId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Schedule slots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScheduleSlot"
+    post:
+      operationId: createScheduleSlot
+      tags: [schedule]
+      summary: Create a schedule slot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateScheduleSlotBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleSlot"
+
+  /schedule/today:
+    get:
+      operationId: getTodaySchedule
+      tags: [schedule]
+      summary: Get today's full schedule with teacher details
+      responses:
+        "200":
+          description: Today's schedule
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScheduleSlotWithTeacher"
+
+  /schedule/{id}:
+    patch:
+      operationId: updateScheduleSlot
+      tags: [schedule]
+      summary: Update a schedule slot (e.g. assign substitute)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateScheduleSlotBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScheduleSlot"
+
+  /attendance:
+    get:
+      operationId: listAttendance
+      tags: [attendance]
+      summary: List attendance records
+      parameters:
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Attendance records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttendanceRecord"
+    post:
+      operationId: createAttendance
+      tags: [attendance]
+      summary: Create attendance record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAttendanceBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceRecord"
+
+  /attendance/today-summary:
+    get:
+      operationId: getTodayAttendanceSummary
+      tags: [attendance]
+      summary: Get today's attendance summary for canteen report
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceSummary"
+
+  /tasks:
+    get:
+      operationId: listTasks
+      tags: [tasks]
+      summary: List all tasks
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: assignedToId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+    post:
+      operationId: createTask
+      tags: [tasks]
+      summary: Create a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTaskBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+  /tasks/{id}:
+    patch:
+      operationId: updateTask
+      tags: [tasks]
+      summary: Update a task status or details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTaskBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+    delete:
+      operationId: deleteTask
+      tags: [tasks]
+      summary: Delete a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /incidents:
+    get:
+      operationId: listIncidents
+      tags: [incidents]
+      summary: List incidents
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Incidents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Incident"
+    post:
+      operationId: createIncident
+      tags: [incidents]
+      summary: Create an incident
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateIncidentBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /incidents/{id}:
+    patch:
+      operationId: updateIncident
+      tags: [incidents]
+      summary: Update an incident
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateIncidentBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Incident"
+
+  /messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: List simulated chat messages
+      parameters:
+        - name: isParsed
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+    post:
+      operationId: createMessage
+      tags: [messages]
+      summary: Send a simulated chat message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMessageBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+
+  /messages/process:
+    post:
+      operationId: processMessages
+      tags: [messages]
+      summary: Trigger AI parsing of all unprocessed messages
+      responses:
+        "200":
+          description: Processing result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcessMessagesResult"
+
+  /ai/parse-attendance:
+    post:
+      operationId: aiParseAttendance
+      tags: [ai]
+      summary: Parse chat messages to extract attendance data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiParseAttendanceBody"
+      responses:
+        "200":
+          description: Parsed attendance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiParseAttendanceResult"
+
+  /ai/voice-to-tasks:
+    post:
+      operationId: aiVoiceToTasks
+      tags: [ai]
+      summary: Convert text/voice command to structured tasks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiVoiceToTasksBody"
+      responses:
+        "200":
+          description: Extracted tasks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiVoiceToTasksResult"
+
+  /ai/find-substitution:
+    post:
+      operationId: aiFindSubstitution
+      tags: [ai]
+      summary: Find substitute teacher and update schedule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiFindSubstitutionBody"
+      responses:
+        "200":
+          description: Substitution plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiFindSubstitutionResult"
+
+  /ai/translate-order:
+    post:
+      operationId: aiTranslateOrder
+      tags: [ai]
+      summary: Translate bureaucratic order to simple checklist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiTranslateOrderBody"
+      responses:
+        "200":
+          description: Translated order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiTranslateOrderResult"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary statistics
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +546,629 @@ components:
       required:
         - status
 
+    StaffMember:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+        subjects:
+          type: string
+        phone:
+          type: ["string", "null"]
+        telegramHandle:
+          type: ["string", "null"]
+        isAvailable:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - role
+        - subjects
+        - phone
+        - telegramHandle
+        - isAvailable
+        - createdAt
+
+    CreateStaffBody:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+        subjects:
+          type: string
+        phone:
+          type: ["string", "null"]
+        telegramHandle:
+          type: ["string", "null"]
+        isAvailable:
+          type: boolean
+      required:
+        - name
+        - role
+        - subjects
+
+    UpdateStaffBody:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+        subjects:
+          type: string
+        phone:
+          type: ["string", "null"]
+        telegramHandle:
+          type: ["string", "null"]
+        isAvailable:
+          type: boolean
+
+    ScheduleSlot:
+      type: object
+      properties:
+        id:
+          type: integer
+        className:
+          type: string
+        teacherId:
+          type: integer
+        substituteTeacherId:
+          type: ["integer", "null"]
+        subject:
+          type: string
+        dayOfWeek:
+          type: integer
+        period:
+          type: integer
+        room:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - className
+        - teacherId
+        - substituteTeacherId
+        - subject
+        - dayOfWeek
+        - period
+        - room
+        - createdAt
+
+    ScheduleSlotWithTeacher:
+      type: object
+      properties:
+        id:
+          type: integer
+        className:
+          type: string
+        teacherId:
+          type: integer
+        teacherName:
+          type: string
+        substituteTeacherId:
+          type: ["integer", "null"]
+        substituteTeacherName:
+          type: ["string", "null"]
+        subject:
+          type: string
+        dayOfWeek:
+          type: integer
+        period:
+          type: integer
+        room:
+          type: string
+      required:
+        - id
+        - className
+        - teacherId
+        - teacherName
+        - substituteTeacherId
+        - substituteTeacherName
+        - subject
+        - dayOfWeek
+        - period
+        - room
+
+    CreateScheduleSlotBody:
+      type: object
+      properties:
+        className:
+          type: string
+        teacherId:
+          type: integer
+        subject:
+          type: string
+        dayOfWeek:
+          type: integer
+        period:
+          type: integer
+        room:
+          type: string
+      required:
+        - className
+        - teacherId
+        - subject
+        - dayOfWeek
+        - period
+        - room
+
+    UpdateScheduleSlotBody:
+      type: object
+      properties:
+        teacherId:
+          type: integer
+        substituteTeacherId:
+          type: ["integer", "null"]
+        subject:
+          type: string
+        room:
+          type: string
+
+    AttendanceRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        className:
+          type: string
+        present:
+          type: integer
+        absent:
+          type: integer
+        total:
+          type: integer
+        submittedBy:
+          type: string
+        reportedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - date
+        - className
+        - present
+        - absent
+        - total
+        - submittedBy
+        - reportedAt
+
+    CreateAttendanceBody:
+      type: object
+      properties:
+        date:
+          type: string
+        className:
+          type: string
+        present:
+          type: integer
+        absent:
+          type: integer
+        total:
+          type: integer
+        submittedBy:
+          type: string
+      required:
+        - date
+        - className
+        - present
+        - absent
+        - total
+        - submittedBy
+
+    AttendanceSummary:
+      type: object
+      properties:
+        date:
+          type: string
+        totalPresent:
+          type: integer
+        totalAbsent:
+          type: integer
+        totalStudents:
+          type: integer
+        classBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/ClassAttendance"
+        lastUpdated:
+          type: string
+          format: date-time
+      required:
+        - date
+        - totalPresent
+        - totalAbsent
+        - totalStudents
+        - classBreakdown
+        - lastUpdated
+
+    ClassAttendance:
+      type: object
+      properties:
+        className:
+          type: string
+        present:
+          type: integer
+        absent:
+          type: integer
+        total:
+          type: integer
+      required:
+        - className
+        - present
+        - absent
+        - total
+
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        assignedToId:
+          type: ["integer", "null"]
+        assignedToName:
+          type: ["string", "null"]
+        createdBy:
+          type: string
+        status:
+          type: string
+        dueDate:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - description
+        - assignedToId
+        - assignedToName
+        - createdBy
+        - status
+        - dueDate
+        - createdAt
+
+    CreateTaskBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        assignedToId:
+          type: ["integer", "null"]
+        createdBy:
+          type: string
+        status:
+          type: string
+        dueDate:
+          type: ["string", "null"]
+      required:
+        - title
+        - createdBy
+
+    UpdateTaskBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        assignedToId:
+          type: ["integer", "null"]
+        status:
+          type: string
+        dueDate:
+          type: ["string", "null"]
+
+    Incident:
+      type: object
+      properties:
+        id:
+          type: integer
+        description:
+          type: string
+        location:
+          type: ["string", "null"]
+        assignedToId:
+          type: ["integer", "null"]
+        assignedToName:
+          type: ["string", "null"]
+        status:
+          type: string
+        detectedFrom:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - description
+        - location
+        - assignedToId
+        - assignedToName
+        - status
+        - detectedFrom
+        - createdAt
+
+    CreateIncidentBody:
+      type: object
+      properties:
+        description:
+          type: string
+        location:
+          type: ["string", "null"]
+        assignedToId:
+          type: ["integer", "null"]
+        status:
+          type: string
+        detectedFrom:
+          type: ["string", "null"]
+      required:
+        - description
+
+    UpdateIncidentBody:
+      type: object
+      properties:
+        description:
+          type: string
+        location:
+          type: ["string", "null"]
+        assignedToId:
+          type: ["integer", "null"]
+        status:
+          type: string
+
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        senderName:
+          type: string
+        senderRole:
+          type: ["string", "null"]
+        content:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        isParsed:
+          type: boolean
+        messageType:
+          type: ["string", "null"]
+      required:
+        - id
+        - senderName
+        - senderRole
+        - content
+        - timestamp
+        - isParsed
+        - messageType
+
+    CreateMessageBody:
+      type: object
+      properties:
+        senderName:
+          type: string
+        senderRole:
+          type: ["string", "null"]
+        content:
+          type: string
+      required:
+        - senderName
+        - content
+
+    ProcessMessagesResult:
+      type: object
+      properties:
+        processed:
+          type: integer
+        attendanceExtracted:
+          type: integer
+        incidentsCreated:
+          type: integer
+        summary:
+          type: string
+      required:
+        - processed
+        - attendanceExtracted
+        - incidentsCreated
+        - summary
+
+    AiParseAttendanceBody:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            type: string
+      required:
+        - messages
+
+    AiParseAttendanceResult:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/ParsedAttendanceRecord"
+        totalPresent:
+          type: integer
+        totalAbsent:
+          type: integer
+        summary:
+          type: string
+      required:
+        - records
+        - totalPresent
+        - totalAbsent
+        - summary
+
+    ParsedAttendanceRecord:
+      type: object
+      properties:
+        className:
+          type: string
+        present:
+          type: integer
+        absent:
+          type: integer
+        rawMessage:
+          type: string
+      required:
+        - className
+        - present
+        - absent
+        - rawMessage
+
+    AiVoiceToTasksBody:
+      type: object
+      properties:
+        text:
+          type: string
+      required:
+        - text
+
+    AiVoiceToTasksResult:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExtractedTask"
+        summary:
+          type: string
+      required:
+        - tasks
+        - summary
+
+    ExtractedTask:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        assigneeName:
+          type: ["string", "null"]
+        assignedToId:
+          type: ["integer", "null"]
+        dueDate:
+          type: ["string", "null"]
+      required:
+        - title
+        - description
+        - assigneeName
+        - assignedToId
+        - dueDate
+
+    AiFindSubstitutionBody:
+      type: object
+      properties:
+        absentTeacherId:
+          type: integer
+        date:
+          type: string
+      required:
+        - absentTeacherId
+        - date
+
+    AiFindSubstitutionResult:
+      type: object
+      properties:
+        substituteTeacher:
+          $ref: "#/components/schemas/StaffMember"
+        affectedSlots:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleSlot"
+        notificationMessage:
+          type: string
+        summary:
+          type: string
+      required:
+        - substituteTeacher
+        - affectedSlots
+        - notificationMessage
+        - summary
+
+    AiTranslateOrderBody:
+      type: object
+      properties:
+        orderText:
+          type: string
+        orderNumber:
+          type: ["string", "null"]
+      required:
+        - orderText
+
+    AiTranslateOrderResult:
+      type: object
+      properties:
+        title:
+          type: string
+        checklist:
+          type: array
+          items:
+            type: string
+        summary:
+          type: string
+        keyDeadlines:
+          type: array
+          items:
+            type: string
+      required:
+        - title
+        - checklist
+        - summary
+        - keyDeadlines
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalStaff:
+          type: integer
+        staffAvailable:
+          type: integer
+        pendingTasks:
+          type: integer
+        openIncidents:
+          type: integer
+        todayAttendance:
+          $ref: "#/components/schemas/AttendanceSummary"
+        recentTasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+        recentIncidents:
+          type: array
+          items:
+            $ref: "#/components/schemas/Incident"
+        unprocessedMessages:
+          type: integer
+      required:
+        - totalStaff
+        - staffAvailable
+        - pendingTasks
+        - openIncidents
+        - todayAttendance
+        - recentTasks
+        - recentIncidents
+        - unprocessedMessages
